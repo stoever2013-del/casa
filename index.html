@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://ntfy.sh; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0A0A0C">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casa">
+<title>Casa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="cab">
+  <span class="cab-ico" id="cab-ico"></span>
+  <div class="cab-txt" id="cab-txt"><h1>Casa</h1></div>
+</header>
+<main>
+  <div class="vivo oculto" id="vivo" aria-live="polite"></div>
+  <div id="tarjeta"><div class="cargando">Abriendo…</div></div>
+</main>
+<p class="pie">Este enlace es solo tuyo: no lo compartas.</p>
+<div id="aviso-flotante" class="oculto" role="status" aria-live="polite"></div>
+<script src="cripto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
