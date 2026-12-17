@@ -180,7 +180,7 @@
     if (h >= 24) { var dd = Math.floor(h / 24), hh = h % 24; return 'Faltan ' + dd + (dd === 1 ? ' día' : ' días') + (hh ? ' ' + hh + ' h' : ''); }
     return 'Faltan ' + h + ' h' + (m ? ' ' + m + ' min' : '');
   }
-  function diaYHora(s) { return (s.dia_txt === 'hoy' ? '' : s.dia_txt + ' ') + 'a las ' + hora12(s.hora); }
+  function diaYHora(s) { return s.dia_txt + ' a las ' + hora12(s.hora); }
   function cuando(s) { var d = s.dia_txt === 'hoy' ? 'Hoy' : s.dia_txt.charAt(0).toUpperCase() + s.dia_txt.slice(1); return d + ' a las ' + hora12(s.hora); }
   function hace(ms) {
     var s = Math.max(0, Math.round(ms / 1000));
@@ -254,6 +254,7 @@
     return '<div class="sopl-norma ' + (cerradas ? 'sopl-norma-lista' : (pronto ? 'sopl-norma-urge' : '')) + '"><span class="sopl-ico-grande">' + ICONO.ventana + '</span>'
       + '<h3>' + esc(N.sopla) + ' va a soplar ' + esc(diaYHora(s)) + '</h3>'
       + (cerradas ? '<p>Gracias ✅ Mantén las ventanas cerradas hasta que termine.</p>' : '<p>Cierra todas las ventanas de la casa antes.</p>')
+      + (!cerradas && !s.norma_presente ? '<p class="sopl-norma-nota">Es fuera de tu horario: ciérralas solo si estás en la casa.</p>' : '')
       + '<p class="sopl-norma-cuenta" data-cuenta="' + esc(s.hora_inicio) + '">' + esc(faltaTxt(s.hora_inicio)) + '</p>'
       + (cerradas ? '' : '<button type="button" class="sopl-norma-btn" data-a="cerre" data-id="' + esc(s.id) + '">Ya cerré las ventanas</button>')
       + '</div>';
@@ -414,7 +415,7 @@
     S.confirmar = null; S.modo = null; S.elegir = null;
     vibra(30);
     var s = r.soplada || {};
-    avisar('Listo: ' + (id ? 'cambió a ' : 'agendada para ') + (s.dia_txt || '') + ' a las ' + hora12(s.hora) + (s.norma_presente ? '. ' + N.cierra + ' tendrá el aviso.' : '.'), 'ok');
+    avisar('Listo: ' + (id ? 'cambió a ' : 'agendada para ') + (s.dia_txt || '') + ' a las ' + hora12(s.hora) + (s.norma_presente ? ' · ' + N.cierra + ' tendrá el aviso' : ''), 'ok');
     pintar();
   }
   document.addEventListener('click', function (ev) {
