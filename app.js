@@ -5,6 +5,9 @@
 (function () {
   'use strict';
   var RELEVO = 'https://ntfy.sh';
+  // Los pedidos salen por MQTT (WSS) a dos brokers: desde el 16-dic-2026 ntfy.sh no deja publicar desde paginas web.
+  var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  var MQ = {};
   var LS_LLAVE = 'casa-llave-v1', LS_ESTADO = 'casa-estado-v1', LS_VISTO = 'casa-visto-', LS_CHECK = 'casa-check-';
   var S = { d: null, v: null, ts: 0, latido: 60, desfase: 0, conectado: false, es: null, esIntento: 0, pendientes: {},
     modo: null, elegir: null, confirmar: null, cancelarId: null, revocado: false, primera: false };
@@ -128,6 +131,27 @@
   }
 
   // ------------------------------------------------------------------ relevo: pedir (cifrado) y esperar la respuesta
+  function idCliente() { return 'c' + CasaCripto.nonce().replace(/[^A-Za-z0-9]/g, '').slice(0, 20); }
+  function mqtt(url) {
+    var m = MQ[url];
+    if (m && m.c && m.c.listo) return Promise.resolve(m.c);
+    if (m && m.p) return m.p;
+    var c = new CasaMqtt.Cliente({ url: url, idCliente: idCliente(), mantener: 50, tiempo: 8000 });
+    var p = c.conectar().then(function () { MQ[url] = { c: c }; return c; }, function (e) { MQ[url] = null; throw e; });
+    MQ[url] = { p: p };
+    return p;
+  }
+  function calentar() { BROKERS.forEach(function (u) { mqtt(u).catch(function () { /* se reintenta al usarlo */ }); }); }
+  function publicarPedido(tema, cuerpo) {
+    return new Promise(function (listo) {
+      var faltan = BROKERS.length, bien = false;
+      BROKERS.forEach(function (u) {
+        mqtt(u).then(function (c) { c.publicar(tema, cuerpo); if (!bien) { bien = true; listo(true); } })
+          .catch(function () { /* el otro broker */ })
+          .then(function () { faltan--; if (!faltan && !bien) listo(false); });
+      });
+    });
+  }
   async function enviar(accion, datos) {
     if (navigator.onLine === false) return { ok: false, texto: 'Sin conexión. Intenta otra vez.' };
     var n = CasaCripto.nonce();
@@ -136,10 +160,7 @@
       S.pendientes[n] = listo;
       setTimeout(function () { if (S.pendientes[n]) { delete S.pendientes[n]; listo({ ok: false, error: 'sin_respuesta', texto: 'La casa no contestó. Revisa tu internet e intenta otra vez.' }); } }, 30000);
     });
-    try {
-      var r = await fetch(RELEVO + '/' + S.d.temas.pedir, { method: 'POST', body: cuerpo, cache: 'no-store', referrerPolicy: 'no-referrer' });
-      if (!r.ok) throw new Error('relevo');
-    } catch (e) { delete S.pendientes[n]; return { ok: false, texto: 'Sin conexión. Intenta otra vez.' }; }
+    if (!(await publicarPedido(S.d.temas.pedir, cuerpo))) { delete S.pendientes[n]; return { ok: false, texto: 'Sin conexión. Intenta otra vez.' }; }
     var vuelta = setInterval(function () { if (!S.conectado && S.pendientes[n]) sondear(S.d.temas.respuesta, '2m').catch(function () {}); }, 2500);
     try { return await espera; } finally { clearInterval(vuelta); }
   }
@@ -442,7 +463,7 @@
 
   // ------------------------------------------------------------------ arranque
   async function iniciar() {
-    if (!window.CasaCripto || !window.crypto || !crypto.subtle) { pantallaSinLlave('Este celular no puede abrir la app', 'Actualiza Chrome e inténtalo otra vez.'); return; }
+    if (!window.CasaCripto || !window.CasaMqtt || !window.crypto || !crypto.subtle) { pantallaSinLlave('Este celular no puede abrir la app', 'Actualiza Chrome e inténtalo otra vez.'); return; }
     var llave = tomarLlave();
     if (!llave) { pantallaSinLlave('Abre tu enlace personal', 'Esta app se abre con el enlace que te mandaron por WhatsApp. Tócalo una vez desde este celular y ya se queda guardada.'); return; }
     try { S.d = await CasaCripto.derivar(llave); } catch (e) { pantallaSinLlave('Este enlace no es válido', 'Pide uno nuevo.'); return; }
@@ -450,12 +471,13 @@
     if (g && g.m) { try { var o = await CasaCripto.abrir(S.d, 'estado', g.m); if (o && o.tipo === 'estado') ponerEstado(o); } catch (e) { /* de otra llave */ } }
     pintar();
     conectar();
+    calentar();
     await leerEstado();
     pintar();
     setInterval(tictac, 15000);
     setInterval(function () { if (!document.hidden && !S.conectado) leerEstado(); }, 60000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && S.d) { conectar(); leerEstado(); tictac(); } });
-    window.addEventListener('online', function () { conectar(); leerEstado(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && S.d) { conectar(); calentar(); leerEstado(); tictac(); } });
+    window.addEventListener('online', function () { conectar(); calentar(); leerEstado(); });
     window.addEventListener('offline', function () { S.conectado = false; pintarVivo(); });
     if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) { /* nada */ } }
   }
