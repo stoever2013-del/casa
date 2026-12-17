@@ -262,8 +262,8 @@
 
   // ---------------- quien sopla
   function lineaNorma(s, v) {
-    if (s.norma_texto && !s.norma_presente) return '⚠️ ' + s.norma_texto;
     if (s.ventanas_cerradas_ts) return N.cierra + ' ya cerró las ventanas ✅';
+    if (s.norma_texto && !s.norma_presente) return '⚠️ ' + s.norma_texto;
     if (s.aviso_norma_ts) return N.cierra + ' ya sabe: está cerrando las ventanas';
     if (s.min_para_inicio <= (v.aviso_min || 30)) return 'Ya le estamos avisando a ' + N.cierra + ' para que cierre las ventanas' + (s.norma_texto ? ' (' + s.norma_texto + ')' : '');
     return 'A ' + N.cierra + ' le avisamos a las ' + hora12(s.aviso_norma_hora) + ' para que cierre las ventanas' + (s.norma_texto ? ' (' + s.norma_texto + ')' : '');
