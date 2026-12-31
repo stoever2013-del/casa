@@ -18,6 +18,18 @@
 </head>
 <body>
 <header id="cab"><h1>Súper de la casa</h1></header>
+<nav id="pest" class="oculto" aria-label="Secciones"><button type="button" data-a="pest" data-id="votar">Votar</button><button type="button" data-a="pest" data-id="casa">Siempre en casa</button><button type="button" data-a="pest" data-id="receta">Pedir receta</button></nav>
+<section id="nuevo" class="oculto">
+<label for="n-nombre">¿Qué más quieres que siempre haya?</label>
+<div class="campos"><input id="n-nombre" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="Ej. Espinaca orgánica"><input id="n-cant" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="Cuánto" aria-label="Cuánto se pide cada vez"></div>
+<button type="button" class="principal" data-a="agregar">Que siempre haya</button>
+<button type="button" class="segundo" data-a="unavez">Solo esta vez</button>
+</section>
+<section id="antojo" class="oculto">
+<label for="n-receta">¿Qué se te antoja?</label>
+<textarea id="n-receta" rows="2" maxlength="220" placeholder="Ej. Pan de caja natural, sin azúcar"></textarea>
+<button type="button" class="principal" data-a="pedir">Buscar receta</button>
+</section>
 <main id="cuerpo"><p class="centro">Abriendo la votación…</p></main>
 <div id="barra" class="oculto"></div>
 <div id="aviso" class="oculto" role="status" aria-live="polite"></div>

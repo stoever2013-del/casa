@@ -42,6 +42,45 @@ main{padding:0 14px}
 .principal{flex:1;background:var(--verde);color:#fff;border-radius:25px;min-height:50px;padding:0 14px}
 #aviso{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:#19392c;color:#fff;border-radius:16px;padding:13px 16px;text-align:center;font-size:14px;font-weight:600;z-index:9}
 #aviso.mal{background:#8c2d18}
+#pest{display:flex;gap:4px;margin:0 16px 16px;padding:4px;background:#f3efe6;border-radius:24px}
+#pest button{flex:1 1 auto;padding:0 8px;white-space:nowrap;border-radius:20px;color:var(--gris);font-size:14px;letter-spacing:-.02em}
+#pest button[aria-current=true]{background:#fff;color:var(--verde);box-shadow:0 2px 8px #4b301017}
+#nuevo,#antojo{margin:0 14px 18px;padding:16px;background:#fff;border-radius:19px;box-shadow:0 3px 12px #4b301012,0 0 0 1px #4b30100f}
+#nuevo label,#antojo label{display:block;font-weight:700;margin-bottom:10px}
+#nuevo .principal,#antojo .principal,.receta .principal{width:100%;margin-top:12px}
+.segundo{display:block;width:100%;margin-top:4px;color:var(--verde)}
+textarea{font:inherit;font-size:16px;color:inherit;display:block;width:100%;border:1px solid #d9d4c8;border-radius:14px;padding:11px 12px;background:#fff;resize:none}
+textarea:focus{outline:2px solid var(--verde);outline-offset:-1px}
+.campos{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+input{font:inherit;font-size:16px;color:inherit;width:100%;min-width:0;min-height:48px;border:1px solid #d9d4c8;border-radius:14px;padding:0 12px;background:#fff}
+input:focus{outline:2px solid var(--verde);outline-offset:-1px}
+.fijo{display:flex;align-items:center;gap:12px;background:#fff;border-radius:19px;padding:12px;margin-bottom:10px;box-shadow:0 3px 12px #4b301012,0 0 0 1px #4b30100f}
+.fijo .emo{flex:none;width:44px;height:44px;border-radius:14px;background:#f3efe6;display:grid;place-items:center;font-size:24px;line-height:1}
+.fijo .que{flex:1;min-width:0}
+.fijo b{display:block;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere}
+.fijo small{display:block;color:var(--gris);font-size:12px;margin-top:3px}
+.fijo.pedido{background:var(--menta)}
+.fijo.pedido small{color:var(--verde);font-weight:600}
+.fijo .botones{flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.acabo{background:#ffebe2;color:#a23f26;border-radius:22px;padding:0 14px;font-size:14px}
+.sihay{background:var(--menta);color:var(--verde);border-radius:22px;padding:0 14px;font-size:14px}
+.leve{color:var(--gris);font-size:14px;padding:0 8px}
+.fijo input{width:92px;min-height:44px;font-size:16px}
+.espera .emo{animation:late 1.6s ease-in-out infinite}
+@keyframes late{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.espera .emo{animation:none}}
+.leer{background:var(--menta);color:var(--verde);border-radius:22px;padding:0 14px;font-size:14px}
+.volver{color:var(--verde);padding-right:12px}
+.receta h2{margin:26px 0 8px}
+.receta .ing{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--linea)}
+.receta .ing b{overflow-wrap:anywhere}
+.receta small{display:block;color:var(--gris);font-size:13px;margin-top:3px}
+.receta ol{margin:0;padding:0;list-style:none;counter-reset:p}
+.receta li{counter-increment:p;position:relative;padding:12px 0 12px 42px;border-top:1px solid var(--linea)}
+.receta li:before{content:counter(p);position:absolute;left:0;top:12px;width:28px;height:28px;border-radius:14px;background:var(--menta);color:var(--verde);font-weight:700;display:grid;place-items:center;font-size:14px}
+.receta p{margin-top:10px}
+.receta a{color:var(--verde);font-weight:700;display:inline-block;padding:12px 0}
+.editar{display:block;margin:4px auto 0;padding:0 16px;color:var(--gris);font-size:14px}
 .lista{list-style:none;margin:14px 0 0;padding:0}
 .lista li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--linea);font-weight:600}
 .lista img{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none;background:#f3efe6}
