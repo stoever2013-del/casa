@@ -181,7 +181,7 @@
       + (d.fuente ? '<a href="' + esc(d.fuente.url) + '" target="_blank" rel="noopener noreferrer">Receta base: ' + esc(d.fuente.nombre) + '</a>' : '') + '</div>';
   }
   async function abrirReceta(id, nombre, de) {
-    S.r = { id: id, nombre: nombre, d: null, de: de }; S.tab = 'receta'; pintar(); window.scrollTo(0, 0);
+    S.r = { id: id, nombre: nombre, d: null, de: de }; S.fija = true; S.tab = 'receta'; pintar(); window.scrollTo(0, 0);
     var t = '', n = 1;
     for (var i = 0; i < n && i < 12; i++) {
       var x = await enviar({ que: 'ver', id: id, parte: i }, 'receta');
@@ -227,7 +227,7 @@
   });
   function pintar() {
     if (S.fin || (!S.v && !S.b)) return;
-    if (!S.tab) S.tab = S.v && S.v.estado === 'abierta' && !S.v.listo ? 'votar' : S.b ? 'casa' : 'votar';
+    if (!S.fija) S.tab = S.v && S.v.estado === 'abierta' && !S.v.listo ? 'votar' : S.b ? 'casa' : 'votar';
     $('pest').className = S.b ? '' : 'oculto';
     Array.prototype.forEach.call($('pest').children, function (x) { x.setAttribute('aria-current', String(x.getAttribute('data-id') === S.tab)); });
     if (S.tab === 'casa' && S.b) { pintarCasa(); return; }
@@ -266,7 +266,7 @@
   document.addEventListener('click', async function (ev) {
     var b = ev.target.closest ? ev.target.closest('[data-a]') : null; if (!b || S.fin) return;
     var a = b.getAttribute('data-a'), id = b.getAttribute('data-id');
-    if (a === 'pest') { S.tab = id; S.editar = false; S.r = null; pintar(); window.scrollTo(0, 0); return; }
+    if (a === 'pest') { S.fija = true; S.tab = id; S.editar = false; S.r = null; pintar(); window.scrollTo(0, 0); return; }
     if (S.tab === 'casa' && S.b) { accionCasa(a, id, b); return; }
     if (S.tab === 'receta') { accionReceta(a, id, b); return; }
     if (a === 'leer') { abrirReceta(id, b.getAttribute('data-n'), 'votar'); return; }
