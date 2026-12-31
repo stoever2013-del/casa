@@ -1,6 +1,6 @@
 /* sw.js - service worker minimo de la app Casa: guarda la app (no datos) para que abra aunque no haya internet.
    Primero la red (para que una version nueva llegue sola) y, si no hay, lo guardado. El relevo nunca se guarda. */
-var VERSION = 'casa-56f0a2ef7e06';
+var VERSION = 'casa-42da385bb38b';
 var APP = ['./', 'index.html', 'app.css', 'cripto.js', 'mqtt.js', 'app.js', 'manrope.woff2', 'icono.svg', 'icono-192.png', 'icono-512.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(APP); }).then(function () { return self.skipWaiting(); }));

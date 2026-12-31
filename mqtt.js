@@ -28,6 +28,7 @@
         ws.send(paquete(0x10, cuerpo));
       };
       ws.onmessage = function (ev) {
+        self.visto = Date.now();
         var d = new Uint8Array(ev.data instanceof ArrayBuffer ? ev.data : (ev.data && ev.data.buffer ? ev.data.buffer : new ArrayBuffer(0)));
         var junto = new Uint8Array(self.resto.length + d.length); junto.set(self.resto, 0); junto.set(d, self.resto.length);
         var p = 0;
@@ -41,7 +42,7 @@
             clearTimeout(tope);
             if (cuerpo[1] !== 0) { mal(new Error('rechazado ' + cuerpo[1])); try { ws.close(); } catch (e) { /* nada */ } return; }
             self.listo = true;
-            self.ping = setInterval(function () { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) { /* nada */ } }, ((op.mantener || 50) - 10) * 1000);
+            self.ping = setInterval(function () { if (Date.now() - self.visto > (op.mantener || 50) * 2500) { try { ws.close(); } catch (e) { /* nada */ } return; } try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) { /* nada */ } }, ((op.mantener || 50) - 10) * 1000);
             if (op.alEstado) op.alEstado(true);
             ok(self);
           } else if ((tipo & 0xF0) === 0x30 && op.alMensaje) {
